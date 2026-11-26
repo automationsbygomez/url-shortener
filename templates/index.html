@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortly — URL Shortener</title>
+  <style>
+    :root { --ink: #12161f; --muted: #667085; --line: #e4e7ec; --accent: #2563eb; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f8fa; color: var(--ink); margin: 0; padding: 48px 20px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 0 28px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+    form { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type=url] {
+      flex: 1 1 320px; padding: 13px 15px; font-size: 15px;
+      border: 1px solid var(--line); border-radius: 9px; outline: none;
+    }
+    input[type=url]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    button {
+      padding: 13px 22px; font-size: 15px; font-weight: 600; color: #fff;
+      background: var(--accent); border: 0; border-radius: 9px; cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .result {
+      margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+      background: #eef4ff; border: 1px solid #cddcff; font-size: 15px;
+    }
+    .result a { color: var(--accent); font-weight: 600; word-break: break-all; }
+    .error {
+      margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+      background: #fff2f2; border: 1px solid #ffd0d0; color: #a51b1b;
+    }
+    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em;
+         color: var(--muted); margin: 34px 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 10px;
+         border-bottom: 1px solid var(--line); font-size: 12px; text-transform: uppercase; }
+    td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .long { color: var(--muted); max-width: 300px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap; display: block; }
+    .empty { color: var(--muted); font-size: 14px; padding: 16px 0; }
+    code { background: #f1f3f7; padding: 2px 6px; border-radius: 5px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Shortly</h1>
+    <p class="sub">Paste a long link, get a short one. Built with Flask + SQLite.</p>
+
+    <div class="card">
+      <form method="post">
+        <input type="url" name="url" placeholder="https://example.com/a/very/long/link" required>
+        <button type="submit">Shorten</button>
+      </form>
+
+      {% if short_url %}
+        <div class="result">
+          Your short link: <a href="{{ short_url }}">{{ short_url }}</a>
+        </div>
+      {% endif %}
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+    </div>
+
+    <h2>Recent links</h2>
+    {% if links %}
+      <table>
+        <tr><th>Short</th><th>Destination</th><th>Hits</th></tr>
+        {% for link in links %}
+        <tr>
+          <td><a href="/{{ link['code'] }}">/{{ link['code'] }}</a></td>
+          <td><span class="long" title="{{ link['url'] }}">{{ link['url'] }}</span></td>
+          <td>{{ link['hits'] }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="empty">No links yet. Shorten your first one above.</p>
+    {% endif %}
+
+    <h2>JSON API</h2>
+    <p class="empty">
+      <code>curl -X POST -H "Content-Type: application/json" -d '{"url":"https://example.com"}' /api/shorten</code>
+    </p>
+  </div>
+</body>
+</html>
